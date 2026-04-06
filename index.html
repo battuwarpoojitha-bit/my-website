@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BHUMI — Autonomous Agricultural Intelligence for India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#060a06;
+  --bg2:#08100a;
+  --bg3:#0d160e;
+  --card:#0f1a10;
+  --card2:#131f14;
+  --border:#1a2b1b;
+  --border2:#213023;
+  --text:#dce8dc;
+  --text2:#8fa48f;
+  --text3:#4e6450;
+  --green:#3ddc68;
+  --green2:#28c455;
+  --green3:#1a9e40;
+  --green4:#0d5a22;
+  --green5:#062f12;
+  --amber:#f5b731;
+  --red:#ef6060;
+  --blue:#5b9cf6;
+  --teal:#26c6b0;
+  --orange:#f07a35;
+  --accent:#3ddc68;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;overflow-x:hidden;line-height:1.6}
+
+/* ═══ CURSOR ═══ */
+.cursor{position:fixed;width:8px;height:8px;background:var(--green);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s;mix-blend-mode:screen}
+.cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(61,220,104,0.3);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all 0.15s ease}
+
+/* ═══ NOISE OVERLAY ═══ */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");opacity:.4;pointer-events:none;z-index:0}
+
+/* ═══ NAV ═══ */
+nav{position:fixed;top:0;width:100%;z-index:1000;padding:0 48px;height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(26,43,27,0.6);background:rgba(6,10,6,0.85);backdrop-filter:blur(20px)}
+.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--green3),var(--green4));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#fff;letter-spacing:-0.5px;position:relative;overflow:hidden}
+.nav-logo::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent)}
+.nav-name{font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:var(--text);letter-spacing:-0.5px}
+.nav-name em{color:var(--green);font-style:normal}
+.nav-links{display:flex;gap:2px}
+.nav-link{padding:7px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text2);background:none;border:none;transition:all 0.15s;text-decoration:none}
+.nav-link:hover,.nav-link.active{color:var(--green);background:var(--card)}
+.nav-cta{padding:8px 20px;background:var(--green);color:#060a06;border:none;border-radius:7px;font-size:13px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;letter-spacing:0.2px}
+.nav-cta:hover{background:var(--green2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(61,220,104,0.3)}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ═══════════════════════════════════
+   HERO
+═══════════════════════════════════ */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:120px 48px 80px;position:relative;overflow:hidden;text-align:center}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(61,220,104,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(61,220,104,0.04) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%)}
+.hero-glow{position:absolute;top:-10%;left:50%;transform:translateX(-50%);width:800px;height:600px;background:radial-gradient(ellipse,rgba(61,220,104,0.08) 0%,transparent 70%);pointer-events:none}
+.hero-satellite{position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(to top,rgba(13,26,16,0.95),transparent);z-index:1}
+
+.hero-eyebrow{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border2);border-radius:100px;padding:6px 16px;font-size:12px;font-weight:500;color:var(--green);margin-bottom:40px;letter-spacing:0.5px;text-transform:uppercase}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(61,220,104,0.5)}50%{opacity:0.5;box-shadow:0 0 0 6px rgba(61,220,104,0)}}
+
+.hero h1{position:relative;z-index:2;font-family:'Syne',sans-serif;font-size:72px;font-weight:800;line-height:1.0;letter-spacing:-3px;margin-bottom:28px;max-width:900px}
+.hero h1 .line1{display:block;color:var(--text)}
+.hero h1 .line2{display:block;color:var(--green);text-shadow:0 0 60px rgba(61,220,104,0.3)}
+.hero-sub{position:relative;z-index:2;font-size:18px;color:var(--text2);max-width:560px;margin:0 auto 48px;font-weight:300;line-height:1.7}
+
+.hero-actions{position:relative;z-index:2;display:flex;gap:14px;justify-content:center;margin-bottom:72px;flex-wrap:wrap}
+.btn-hero-primary{padding:14px 32px;background:var(--green);color:#060a06;border:none;border-radius:8px;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s;letter-spacing:0.2px}
+.btn-hero-primary:hover{background:var(--green2);transform:translateY(-2px);box-shadow:0 8px 32px rgba(61,220,104,0.35)}
+.btn-hero-outline{padding:14px 32px;background:transparent;color:var(--text);border:1px solid var(--border2);border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;transition:all 0.2s}
+.btn-hero-outline:hover{border-color:var(--green);color:var(--green);background:rgba(61,220,104,0.05)}
+
+.hero-stats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:14px;overflow:hidden;max-width:860px;width:100%}
+.hstat{background:var(--card);padding:28px 20px;text-align:center}
+.hstat-val{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1.5px;color:var(--green);line-height:1}
+.hstat-unit{font-size:11px;color:var(--text3);display:block;margin-top:2px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px}
+.hstat-lbl{font-size:12px;color:var(--text3);margin-top:6px;line-height:1.4}
+
+/* ═══════════════════════════════════
+   SAT IMAGE STRIP (scrolling)
+═══════════════════════════════════ */
+.sat-strip{padding:60px 0;overflow:hidden;position:relative;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.sat-strip-label{text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:24px;font-family:'DM Mono',monospace}
+.sat-scroll-track{display:flex;gap:16px;animation:scrollTrack 35s linear infinite}
+@keyframes scrollTrack{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.sat-scroll-track:hover{animation-play-state:paused}
+.sat-img{flex:0 0 280px;height:160px;border-radius:10px;overflow:hidden;border:1px solid var(--border2);position:relative}
+.sat-img-inner{width:100%;height:100%;position:relative;overflow:hidden}
+.sat-img canvas{width:100%;height:100%}
+.sat-img-label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(6,10,6,0.9),transparent);padding:20px 12px 10px;font-size:11px;color:var(--text2);font-family:'DM Mono',monospace}
+.sat-img-badge{position:absolute;top:8px;right:8px;background:rgba(61,220,104,0.2);border:1px solid rgba(61,220,104,0.4);border-radius:4px;font-size:10px;color:var(--green);padding:2px 6px;font-family:'DM Mono',monospace}
+
+/* ═══════════════════════════════════
+   PROBLEM SECTION
+═══════════════════════════════════ */
+.section{padding:100px 48px;max-width:1200px;margin:0 auto}
+.section-tag{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--green);margin-bottom:16px;font-family:'DM Mono',monospace}
+.section-title{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;letter-spacing:-2px;line-height:1.1;margin-bottom:20px}
+.section-sub{font-size:17px;color:var(--text2);max-width:520px;line-height:1.7;font-weight:300}
+
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:64px;align-items:center}
+.problem-quote{position:relative;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:40px;overflow:hidden}
+.problem-quote::before{content:'\201C';position:absolute;top:-20px;left:24px;font-size:160px;color:var(--green4);font-family:'Syne',sans-serif;font-weight:800;line-height:1;pointer-events:none}
+.pq-text{font-size:22px;font-weight:300;line-height:1.6;color:var(--text);position:relative;z-index:1;font-style:italic;margin-bottom:20px}
+.pq-attribution{font-size:13px;color:var(--text3);font-family:'DM Mono',monospace}
+.pq-attribution strong{color:var(--text2)}
+
+.failure-timeline{display:flex;flex-direction:column;gap:0}
+.ft-item{display:flex;gap:20px;padding:20px 0;border-bottom:1px solid var(--border)}
+.ft-item:last-child{border-bottom:none}
+.ft-icon{width:40px;height:40px;border-radius:8px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ft-content h4{font-size:14px;font-weight:600;font-family:'Syne',sans-serif;margin-bottom:4px}
+.ft-content p{font-size:13px;color:var(--text2)}
+.ft-arrow{display:flex;align-items:center;justify-content:center;color:var(--red);font-size:18px;margin-left:auto;flex:0 0 auto}
+
+/* ═══════════════════════════════════
+   SAT INTELLIGENCE (split layout)
+═══════════════════════════════════ */
+.sat-intel{padding:100px 48px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.sat-intel-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.sat-visual{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:var(--card);border:1px solid var(--border2)}
+#satCanvas{width:100%;height:100%;display:block}
+.sat-overlay-panel{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:8px}
+.sop-tag{background:rgba(6,10,6,0.85);backdrop-filter:blur(8px);border:1px solid var(--border2);border-radius:6px;padding:5px 10px;font-size:11px;font-family:'DM Mono',monospace;color:var(--text2)}
+.sop-tag.active{border-color:var(--green);color:var(--green)}
+.sat-legend{position:absolute;bottom:16px;left:16px;background:rgba(6,10,6,0.85);backdrop-filter:blur(8px);border:1px solid var(--border2);border-radius:8px;padding:12px}
+.sl-row{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2);margin-bottom:4px;font-family:'DM Mono',monospace}
+.sl-row:last-child{margin-bottom:0}
+.sl-dot{width:10px;height:10px;border-radius:2px;flex:0 0 10px}
+.sat-data-sources{margin-top:32px}
+.sds-item{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid var(--border)}
+.sds-item:last-child{border-bottom:none}
+.sds-icon{width:36px;height:36px;border-radius:8px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;font-size:14px;font-family:'DM Mono',monospace;font-weight:500;font-size:10px;letter-spacing:0.5px}
+.sds-content h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.sds-content p{font-size:12px;color:var(--text3)}
+.sds-badge{margin-left:auto;flex:0 0 auto;font-size:10px;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace;border:1px solid}
+
+/* ═══════════════════════════════════
+   CSI ENGINE
+═══════════════════════════════════ */
+.csi-section{padding:100px 48px;max-width:1200px;margin:0 auto}
+.csi-layout{display:grid;grid-template-columns:1fr 480px;gap:64px;align-items:start;margin-top:64px}
+.csi-sliders .slider-group{margin-bottom:24px}
+.slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--text2)}
+.slider-header .sw{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+.sval{font-family:'DM Mono',monospace;font-size:13px;color:var(--green);background:var(--card);border:1px solid var(--border);border-radius:4px;padding:2px 8px;min-width:48px;text-align:center}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;border-radius:2px;background:var(--border2);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--green);cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--green3);transition:transform 0.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+
+.csi-output{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;position:sticky;top:80px}
+.csi-ring-wrap{display:flex;justify-content:center;margin-bottom:28px;position:relative}
+.csi-ring-wrap svg{transform:rotate(-90deg)}
+.csi-ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.csi-ring-num{font-family:'Syne',sans-serif;font-size:48px;font-weight:800;letter-spacing:-3px;line-height:1;color:var(--text)}
+.csi-ring-label{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+.csi-status{text-align:center;margin-bottom:20px}
+.csi-status-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif}
+.cs-high{background:rgba(239,96,96,0.15);color:#ef6060;border:1px solid rgba(239,96,96,0.3)}
+.cs-medium{background:rgba(245,183,49,0.15);color:#f5b731;border:1px solid rgba(245,183,49,0.3)}
+.cs-low{background:rgba(61,220,104,0.15);color:var(--green);border:1px solid rgba(61,220,104,0.3)}
+.csi-factors-list{}
+.cf-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.cf-row:last-child{border-bottom:none}
+.cf-name{font-size:12px;color:var(--text2);width:100px;flex:0 0 100px}
+.cf-bar-track{flex:1;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.cf-bar{height:100%;border-radius:2px;transition:width 0.6s ease}
+.cf-val{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);width:32px;text-align:right;flex:0 0 32px}
+.csi-action{margin-top:20px}
+.csi-btn{width:100%;padding:12px;background:var(--green);color:#060a06;border:none;border-radius:8px;font-size:14px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s}
+.csi-btn:hover{background:var(--green2);transform:translateY(-1px);box-shadow:0 4px 20px rgba(61,220,104,0.3)}
+.csi-trigger-msg{margin-top:10px;text-align:center;font-size:12px;color:var(--green);min-height:20px;font-family:'DM Mono',monospace}
+
+/* ═══════════════════════════════════
+   90 SECOND PIPELINE
+═══════════════════════════════════ */
+.pipeline-section{padding:100px 48px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.pipeline-inner{max-width:1000px;margin:0 auto}
+.pipeline-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:64px;position:relative}
+.pipeline-steps::before{content:'';position:absolute;top:32px;left:calc(10% + 24px);right:calc(10% + 24px);height:1px;background:linear-gradient(90deg,var(--green3),var(--green4),var(--green3),var(--green4),var(--green3));z-index:0}
+.ps-item{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 8px;position:relative;z-index:1}
+.ps-node{width:48px;height:48px;border-radius:50%;border:2px solid var(--border2);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:16px;transition:all 0.4s;position:relative}
+.ps-node.active{border-color:var(--green);background:var(--green4);box-shadow:0 0 20px rgba(61,220,104,0.4)}
+.ps-node.done{border-color:var(--green);background:var(--green4)}
+.ps-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--green);margin-bottom:6px;letter-spacing:0.5px}
+.ps-title{font-size:13px;font-weight:600;font-family:'Syne',sans-serif;margin-bottom:4px;color:var(--text)}
+.ps-desc{font-size:11px;color:var(--text3);line-height:1.5}
+
+.pipeline-cta-bar{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:48px}
+.pipeline-run-btn{padding:12px 32px;background:var(--card);border:1px solid var(--border2);border-radius:8px;color:var(--green);font-size:14px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:all 0.2s}
+.pipeline-run-btn:hover{border-color:var(--green);background:var(--card2)}
+.pipeline-timer{font-family:'DM Mono',monospace;font-size:24px;font-weight:500;color:var(--text2);letter-spacing:2px}
+.pipeline-timer.running{color:var(--amber)}
+.pipeline-timer.done{color:var(--green)}
+
+/* ═══════════════════════════════════
+   FARMER CONNECT
+═══════════════════════════════════ */
+.farmer-section{padding:100px 48px;max-width:1200px;margin:0 auto}
+.farmer-layout{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:64px;align-items:start}
+.farmer-profiles{display:flex;flex-direction:column;gap:16px}
+.farmer-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+.farmer-card:hover,.farmer-card.selected{border-color:var(--green3);background:var(--card2)}
+.farmer-card.selected::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green)}
+.fc-header{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.fc-avatar{width:44px;height:44px;border-radius:10px;background:var(--green4);border:1px solid var(--green3);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;color:var(--green);flex:0 0 44px}
+.fc-name{font-size:15px;font-weight:600;font-family:'Syne',sans-serif}
+.fc-loc{font-size:12px;color:var(--text3)}
+.fc-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fc-metric{background:var(--bg3);border-radius:8px;padding:10px;text-align:center}
+.fc-metric .mv{font-size:16px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:-0.5px}
+.fc-metric .ml{font-size:10px;color:var(--text3);margin-top:2px}
+.fc-story{font-size:13px;color:var(--text2);line-height:1.6;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-style:italic}
+
+.farmer-detail-panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;position:sticky;top:80px}
+.fdp-status{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.fdp-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-family:'DM Mono',monospace}
+.fdp-live{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);font-family:'DM Mono',monospace}
+.fdp-chart{height:100px;position:relative;margin-bottom:20px}
+#farmerChart{width:100%;height:100%}
+.fdp-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.fdp-action-btn{padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;border:none;cursor:pointer;transition:all 0.15s;font-family:'Syne',sans-serif}
+.fda-whatsapp{background:rgba(37,211,102,0.15);color:#25d366;border:1px solid rgba(37,211,102,0.3)}
+.fda-whatsapp:hover{background:rgba(37,211,102,0.25)}
+.fda-alert{background:rgba(239,96,96,0.12);color:#ef6060;border:1px solid rgba(239,96,96,0.25)}
+.fda-alert:hover{background:rgba(239,96,96,0.2)}
+.fda-kit{background:var(--green4);color:var(--green);border:1px solid var(--green3)}
+.fda-kit:hover{background:var(--green3)}
+.fdp-history{margin-top:20px;padding-top:20px;border-top:1px solid var(--border)}
+.fdp-hist-title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:12px}
+.hist-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.hist-item:last-child{border-bottom:none}
+.hist-date{color:var(--text3);font-family:'DM Mono',monospace}
+.hist-amount{color:var(--green);font-weight:600;font-family:'DM Mono',monospace}
+
+/* ═══════════════════════════════════
+   YOUTUBE RESOURCES
+═══════════════════════════════════ */
+.yt-section{padding:100px 48px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.yt-inner{max-width:1200px;margin:0 auto}
+.yt-tabs{display:flex;gap:8px;margin-top:48px;margin-bottom:32px;flex-wrap:wrap}
+.yt-tab{padding:8px 18px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--text2);transition:all 0.15s}
+.yt-tab.active,.yt-tab:hover{background:var(--card2);border-color:var(--green3);color:var(--green)}
+.yt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.yt-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:all 0.2s;cursor:pointer}
+.yt-card:hover{border-color:var(--green3);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.yt-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--card2)}
+.yt-thumb-img{width:100%;height:100%;object-fit:cover;background:#1a2b1b}
+.yt-play-btn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,10,6,0.5)}
+.yt-play-circle{width:52px;height:52px;border-radius:50%;background:rgba(255,0,0,0.9);display:flex;align-items:center;justify-content:center;transition:transform 0.2s}
+.yt-card:hover .yt-play-circle{transform:scale(1.1)}
+.yt-play-circle svg{width:20px;height:20px;fill:white;margin-left:3px}
+.yt-duration{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,0.8);padding:2px 6px;border-radius:3px;font-size:11px;font-family:'DM Mono',monospace}
+.yt-info{padding:16px}
+.yt-category{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);font-family:'DM Mono',monospace;margin-bottom:6px}
+.yt-title{font-size:14px;font-weight:600;line-height:1.4;font-family:'Syne',sans-serif;margin-bottom:8px}
+.yt-meta{font-size:11px;color:var(--text3)}
+.yt-modal{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,0.92);align-items:center;justify-content:center;padding:40px}
+.yt-modal.open{display:flex}
+.yt-modal-inner{width:100%;max-width:900px;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.yt-modal-header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.yt-modal-close{background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:4px;border-radius:4px;transition:all 0.15s}
+.yt-modal-close:hover{color:var(--text);background:var(--card2)}
+.yt-iframe-wrap{position:relative;aspect-ratio:16/9}
+.yt-iframe-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+
+/* ═══════════════════════════════════
+   FUTURE KITS
+═══════════════════════════════════ */
+.kits-section{padding:100px 48px;max-width:1200px;margin:0 auto}
+.kits-header-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:64px}
+.kits-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.kit-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;position:relative;overflow:hidden;cursor:pointer;transition:all 0.25s}
+.kit-card:hover{border-color:var(--green3);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,0.5)}
+.kit-card.coming-soon{opacity:0.7}
+.kit-status-ribbon{position:absolute;top:16px;right:16px;font-size:10px;font-weight:500;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.5px}
+.ks-live{background:rgba(61,220,104,0.15);color:var(--green);border:1px solid rgba(61,220,104,0.3)}
+.ks-q4{background:rgba(245,183,49,0.12);color:var(--amber);border:1px solid rgba(245,183,49,0.25)}
+.ks-2025{background:rgba(91,156,246,0.12);color:var(--blue);border:1px solid rgba(91,156,246,0.25)}
+.ks-2026{background:rgba(38,198,176,0.12);color:var(--teal);border:1px solid rgba(38,198,176,0.25)}
+.kit-icon{width:56px;height:56px;border-radius:12px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--border2)}
+.kit-type{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:8px}
+.kit-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.5px;margin-bottom:10px}
+.kit-desc{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:20px}
+.kit-specs{display:flex;flex-direction:column;gap:8px}
+.kit-spec{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3)}
+.kit-spec::before{content:'→';color:var(--green);font-size:12px}
+.kit-price-row{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.kit-price{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text)}
+.kit-price sub{font-size:12px;color:var(--text3);font-weight:400;font-family:'DM Sans',sans-serif}
+.kit-cta{padding:8px 16px;border-radius:6px;font-size:12px;font-weight:600;border:none;cursor:pointer;transition:all 0.15s;font-family:'Syne',sans-serif}
+.kc-live{background:var(--green);color:#060a06}
+.kc-live:hover{background:var(--green2)}
+.kc-soon{background:var(--card2);color:var(--text2);border:1px solid var(--border);cursor:default}
+
+/* ═══════════════════════════════════
+   MITRA / KAAL EXPANSION MODULES
+═══════════════════════════════════ */
+.modules-section{padding:100px 48px;background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.modules-inner{max-width:1200px;margin:0 auto}
+.modules-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:64px}
+.module-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;position:relative;overflow:hidden}
+.module-card::after{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;opacity:0.05;pointer-events:none}
+.module-mitra::after{background:var(--green)}
+.module-kaal::after{background:var(--blue)}
+.mod-label{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:8px}
+.mod-name{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1px;margin-bottom:4px}
+.mod-full{font-size:15px;color:var(--text2);margin-bottom:24px;font-weight:300}
+.mod-tech-stack{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.mod-tech{font-size:11px;font-family:'DM Mono',monospace;padding:4px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--text2)}
+.mod-features{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.mod-feat{display:flex;gap:12px;align-items:flex-start}
+.mod-feat-icon{width:28px;height:28px;border-radius:6px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.mod-feat-text h5{font-size:13px;font-weight:600;margin-bottom:2px}
+.mod-feat-text p{font-size:12px;color:var(--text3);line-height:1.5}
+.mod-eta{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;font-size:12px;font-weight:500;font-family:'DM Mono',monospace}
+.mod-eta-mitra{background:rgba(61,220,104,0.1);color:var(--green);border:1px solid rgba(61,220,104,0.2)}
+.mod-eta-kaal{background:rgba(91,156,246,0.1);color:var(--blue);border:1px solid rgba(91,156,246,0.2)}
+
+/* ═══════════════════════════════════
+   ROADMAP
+═══════════════════════════════════ */
+.roadmap-section{padding:100px 48px;max-width:1200px;margin:0 auto}
+.roadmap-track{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:64px;position:relative;padding-top:20px}
+.roadmap-track::before{content:'';position:absolute;top:20px;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--green3),var(--border2),var(--border2));z-index:0}
+.rt-phase{padding:0 16px;position:relative;z-index:1}
+.rt-phase-dot{width:14px;height:14px;border-radius:50%;position:absolute;top:13px;left:50%;transform:translateX(-50%);border:2px solid var(--border2);background:var(--bg)}
+.rt-phase-dot.done{border-color:var(--green);background:var(--green)}
+.rt-phase-dot.active{border-color:var(--amber);background:var(--amber);box-shadow:0 0 12px rgba(245,183,49,0.6)}
+.rt-content{margin-top:40px}
+.rt-phase-tag{font-size:10px;text-transform:uppercase;letter-spacing:1px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:8px}
+.rt-phase-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:12px;color:var(--text)}
+.rt-items{list-style:none;display:flex;flex-direction:column;gap:8px}
+.rt-items li{font-size:12px;color:var(--text2);padding-left:14px;position:relative;line-height:1.5}
+.rt-items li::before{content:'·';position:absolute;left:4px;color:var(--green)}
+.rt-items li.done-item::before{content:'✓';font-size:10px;color:var(--green)}
+
+/* ═══════════════════════════════════
+   ADMIN MAP SCREEN
+═══════════════════════════════════ */
+.map-layout{display:grid;grid-template-columns:1fr 340px;height:calc(100vh - 64px)}
+.map-canvas{position:relative;background:var(--bg2);overflow:hidden}
+#mainMapCanvas{width:100%;height:100%;cursor:crosshair}
+.map-toolbar{position:absolute;top:16px;left:16px;display:flex;flex-direction:column;gap:8px}
+.map-layer-btn{display:flex;align-items:center;gap:8px;background:rgba(6,10,6,0.88);backdrop-filter:blur(10px);border:1px solid var(--border2);border-radius:8px;padding:8px 14px;cursor:pointer;font-size:12px;color:var(--text2);transition:all 0.15s;font-weight:500}
+.map-layer-btn:hover,.map-layer-btn.active{border-color:var(--green);color:var(--green)}
+.map-layer-dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}
+.map-legend-box{position:absolute;bottom:16px;left:16px;background:rgba(6,10,6,0.88);backdrop-filter:blur(10px);border:1px solid var(--border2);border-radius:10px;padding:14px;font-size:11px}
+.legend-item{display:flex;align-items:center;gap:8px;margin-bottom:6px;color:var(--text2);font-family:'DM Mono',monospace}
+.legend-item:last-child{margin-bottom:0}
+.li-swatch{width:12px;height:12px;border-radius:2px}
+.map-info-tooltip{position:absolute;background:rgba(6,10,6,0.95);backdrop-filter:blur(10px);border:1px solid var(--border2);border-radius:10px;padding:14px;font-size:12px;pointer-events:none;display:none;z-index:10;min-width:180px}
+.map-sidebar{background:var(--bg2);border-left:1px solid var(--border);overflow-y:auto;padding:24px}
+.ms-header{margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.ms-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;letter-spacing:-0.3px;margin-bottom:2px}
+.ms-sub{font-size:12px;color:var(--text3)}
+.ms-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.ms-stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
+.ms-stat .sv{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.ms-stat .sl{font-size:11px;color:var(--text3);margin-top:3px}
+.ms-section-title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:12px}
+.dist-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;transition:color 0.15s}
+.dist-row:hover{color:var(--green)}
+.dist-row:last-child{border-bottom:none}
+.dist-csi{font-family:'DM Mono',monospace;font-size:12px}
+.dist-risk{font-size:10px;padding:2px 8px;border-radius:20px;font-family:'DM Mono',monospace}
+.risk-hi{background:rgba(239,96,96,0.15);color:#ef6060;border:1px solid rgba(239,96,96,0.25)}
+.risk-me{background:rgba(245,183,49,0.12);color:#f5b731;border:1px solid rgba(245,183,49,0.2)}
+.risk-lo{background:rgba(61,220,104,0.12);color:var(--green);border:1px solid rgba(61,220,104,0.2)}
+
+/* ═══════════════════════════════════
+   FOOTER
+═══════════════════════════════════ */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:60px 48px 32px}
+.footer-inner{max-width:1200px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.footer-brand .fb-name{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-0.5px;margin-bottom:12px}
+.footer-brand .fb-name span{color:var(--green)}
+.footer-brand p{font-size:13px;color:var(--text3);line-height:1.6;max-width:260px;margin-bottom:20px}
+.footer-social{display:flex;gap:8px}
+.fs-btn{width:36px;height:36px;border-radius:8px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:14px;transition:all 0.15s}
+.fs-btn:hover{border-color:var(--green);color:var(--green)}
+.footer-col h4{font-size:13px;font-weight:600;font-family:'Syne',sans-serif;margin-bottom:16px;color:var(--text)}
+.footer-col a{display:block;font-size:13px;color:var(--text3);text-decoration:none;margin-bottom:10px;transition:color 0.15s;cursor:pointer}
+.footer-col a:hover{color:var(--green)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:28px;border-top:1px solid var(--border);font-size:12px;color:var(--text3);flex-wrap:wrap;gap:12px}
+.footer-mission{background:var(--green4);border:1px solid var(--green3);border-radius:8px;padding:4px 12px;font-size:12px;color:var(--green);font-family:'DM Mono',monospace}
+
+/* ═══════════════════════════════════
+   MISC UTILS
+═══════════════════════════════════ */
+.divider{height:1px;background:var(--border);max-width:1200px;margin:0 auto}
+.hide{display:none!important}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--card);border:1px solid var(--border2);border-radius:100px;font-size:12px;color:var(--text2);font-family:'DM Mono',monospace}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--green4)}
+
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .hero h1{font-size:40px}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .problem-grid,.sat-intel-inner,.csi-layout,.farmer-layout,.modules-grid,.roadmap-track,.kits-grid,.yt-grid,.footer-grid{grid-template-columns:1fr}
+  .section,.kits-section,.csi-section,.farmer-section,.roadmap-section,.pipeline-section .pipeline-inner{padding:60px 20px}
+  .pipeline-steps{grid-template-columns:1fr;gap:20px}
+  .pipeline-steps::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#" onclick="showScreen('home')">
+    <div class="nav-logo">भू</div>
+    <span class="nav-name">BH<em>U</em>MI</span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link active" onclick="showScreen('home')">Platform</a>
+    <a class="nav-link" onclick="showScreen('intelligence')">Intelligence</a>
+    <a class="nav-link" onclick="showScreen('farmers')">Farmers</a>
+    <a class="nav-link" onclick="showScreen('map')">Live Map</a>
+    <a class="nav-link" onclick="showScreen('kits')">Future Kits</a>
+    <a class="nav-link" onclick="showScreen('learn')">Learn</a>
+  </div>
+  <button class="nav-cta" onclick="showScreen('map')">→ Open Dashboard</button>
+</nav>
+
+<!-- ═══════════════════════════
+     HOME SCREEN
+═══════════════════════════ -->
+<div class="screen active" id="screen-home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+    </div>
+    <div class="hero-eyebrow">
+      <span class="live-dot"></span>
+      Live · 3,275 Plots Monitored · Andhra Pradesh
+    </div>
+    <h1>
+      <span class="line1">India Already Has</span>
+      <span class="line2">The Satellites.</span>
+    </h1>
+    <p class="hero-sub">BHUMI is an autonomous agricultural intelligence platform that detects crop stress, triggers smart contracts, and pays farmers — all in under 90 seconds. No claims. No surveys. No delay.</p>
+    <div class="hero-actions">
+      <button class="btn-hero-primary" onclick="showScreen('map')">→ Open Live Dashboard</button>
+      <button class="btn-hero-outline" onclick="showScreen('intelligence')">Explore the Engine</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val">&lt;90s</div><span class="hstat-unit">Pipeline</span><div class="hstat-lbl">Detection to payment</div></div>
+      <div class="hstat"><div class="hstat-val">140M</div><span class="hstat-unit">Scale Target</span><div class="hstat-lbl">Indian farmers</div></div>
+      <div class="hstat"><div class="hstat-val">₹0</div><span class="hstat-unit">Data Cost</span><div class="hstat-lbl">Govt-owned satellite feeds</div></div>
+      <div class="hstat"><div class="hstat-val">14</div><span class="hstat-unit">Agro Zones</span><div class="hstat-lbl">Ground-truth validated</div></div>
+    </div>
+  </section>
+
+  <!-- SATELLITE STRIP -->
+  <div class="sat-strip">
+    <div class="sat-strip-label">Real-time satellite imagery feeds — NISAR · Sentinel-1/2 · NRSC Hyperspectral · IMD</div>
+    <div style="overflow:hidden">
+      <div class="sat-scroll-track" id="satScrollTrack"></div>
+    </div>
+  </div>
+
+  <!-- PROBLEM -->
+  <section class="section">
+    <div class="section-tag">The Problem</div>
+    <h2 class="section-title">The system fails<br>every season.</h2>
+    <p class="section-sub">Insurance exists. But it reacts too late — after the debt spiral has already begun.</p>
+    <div class="problem-grid">
+      <div class="problem-quote">
+        <div class="pq-text">"By the time the money came, I had already lost everything."</div>
+        <div class="pq-attribution"><strong>Ramesh Shinde</strong> · Cotton Farmer · Osmanabad</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px">
+          <div style="background:var(--bg3);border-radius:8px;padding:14px;text-align:center">
+            <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--red)">145</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">Days Delayed</div>
+          </div>
+          <div style="background:var(--bg3);border-radius:8px;padding:14px;text-align:center">
+            <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--amber)">₹2.4L</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">Debt Accumulated</div>
+          </div>
+          <div style="background:var(--bg3);border-radius:8px;padding:14px;text-align:center">
+            <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--orange)">36%</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:4px">Interest Rate</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="failure-timeline">
+          <div class="ft-item">
+            <div class="ft-icon" style="background:rgba(239,96,96,0.1)">🌾</div>
+            <div class="ft-content"><h4>Crop Loss</h4><p>Stress invisible to optical imagery. Surface looks healthy while soil collapses.</p></div>
+          </div>
+          <div class="ft-item">
+            <div class="ft-icon" style="background:rgba(245,183,49,0.1)">📋</div>
+            <div class="ft-content"><h4>Claim Filed</h4><p>Farmer manually files, often weeks after event. Paperwork, queues, middlemen.</p></div>
+          </div>
+          <div class="ft-item">
+            <div class="ft-icon" style="background:rgba(245,183,49,0.1)">🔍</div>
+            <div class="ft-content"><h4>Survey Delay</h4><p>Physical survey scheduled. Inspector visits 45–90 days later. Evidence gone.</p></div>
+          </div>
+          <div class="ft-item">
+            <div class="ft-icon" style="background:rgba(239,96,96,0.1)">⏳</div>
+            <div class="ft-content"><h4>Payment Delay</h4><p>Funds cleared 120–180 days post-event. Interest compounds. Season lost.</p></div>
+          </div>
+          <div class="ft-item">
+            <div class="ft-icon" style="background:rgba(239,96,96,0.15)">📉</div>
+            <div class="ft-content"><h4>Debt Spiral</h4><p>Farmer borrows at 36% interest. Next season starts in deficit. Cycle repeats.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAT INTELLIGENCE -->
+  <div class="sat-intel">
+    <div class="sat-intel-inner">
+      <div>
+        <div class="section-tag">What Satellites See</div>
+        <h2 class="section-title" style="font-size:38px">What looks healthy<br>is already failing<br>underneath.</h2>
+        <p style="font-size:15px;color:var(--text2);line-height:1.7;font-weight:300;margin-bottom:32px">Optical imagery shows a green canopy. SAR penetrates beneath — revealing subsurface moisture collapse weeks before visible symptoms appear.</p>
+        <div class="sat-data-sources">
+          <div class="sds-item">
+            <div class="sds-icon" style="background:rgba(61,220,104,0.1);color:var(--green);border:1px solid rgba(61,220,104,0.2)">SAR</div>
+            <div class="sds-content"><h4>NISAR — NASA-ISRO</h4><p>Dual-band SAR, subsurface soil penetration up to 2m depth</p></div>
+            <div class="sds-badge" style="background:rgba(61,220,104,0.1);color:var(--green);border-color:rgba(61,220,104,0.3)">LIVE</div>
+          </div>
+          <div class="sds-item">
+            <div class="sds-icon" style="background:rgba(91,156,246,0.1);color:var(--blue);border:1px solid rgba(91,156,246,0.2)">S-1/2</div>
+            <div class="sds-content"><h4>Sentinel-1 + 2</h4><p>All-weather SAR + multispectral crop monitoring, 10m resolution</p></div>
+            <div class="sds-badge" style="background:rgba(91,156,246,0.1);color:var(--blue);border-color:rgba(91,156,246,0.3)">LIVE</div>
+          </div>
+          <div class="sds-item">
+            <div class="sds-icon" style="background:rgba(38,198,176,0.1);color:var(--teal);border:1px solid rgba(38,198,176,0.2)">HSI</div>
+            <div class="sds-content"><h4>NRSC Hyperspectral</h4><p>High-resolution canopy chemistry analysis via Bhuvan API</p></div>
+            <div class="sds-badge" style="background:rgba(245,183,49,0.1);color:var(--amber);border-color:rgba(245,183,49,0.25)">₹0</div>
+          </div>
+          <div class="sds-item">
+            <div class="sds-icon" style="background:rgba(240,122,53,0.1);color:var(--orange);border:1px solid rgba(240,122,53,0.2)">IMD</div>
+            <div class="sds-content"><h4>IMD Integration</h4><p>Real-time rainfall + thermal anomaly fusion, national grid</p></div>
+            <div class="sds-badge" style="background:rgba(240,122,53,0.1);color:var(--orange);border-color:rgba(240,122,53,0.25)">RT</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sat-visual">
+          <canvas id="satCanvas" width="600" height="450"></canvas>
+          <div class="sat-overlay-panel">
+            <div class="sop-tag active">NDVI · Optical</div>
+            <div class="sop-tag">SAR · Subsurface</div>
+            <div class="sop-tag">CSI · Composite</div>
+          </div>
+          <div class="sat-legend">
+            <div class="sl-row"><div class="sl-dot" style="background:#ef6060"></div>Critical stress</div>
+            <div class="sl-row"><div class="sl-dot" style="background:#f5b731"></div>Moderate stress</div>
+            <div class="sl-row"><div class="sl-dot" style="background:#3ddc68"></div>Healthy</div>
+            <div class="sl-row"><div class="sl-dot" style="background:#5b9cf6"></div>Water body</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIPELINE TEASER -->
+  <section class="pipeline-section">
+    <div class="pipeline-inner">
+      <div class="section-tag" style="text-align:center">The Pipeline</div>
+      <h2 class="section-title" style="text-align:center;font-size:40px">From satellite to savings<br>in 90 seconds.</h2>
+      <p style="text-align:center;color:var(--text2);font-size:16px;font-weight:300;max-width:480px;margin:0 auto">No claim. No survey. No human in the loop. Zero intervention required.</p>
+      <div class="pipeline-steps" id="pipelineSteps">
+        <div class="ps-item">
+          <div class="ps-node" id="pn0">🛰️</div>
+          <div class="ps-time">T+0s</div>
+          <div class="ps-title">Data Ingested</div>
+          <div class="ps-desc">NISAR + Sentinel feeds parsed</div>
+        </div>
+        <div class="ps-item">
+          <div class="ps-node" id="pn1">📡</div>
+          <div class="ps-time">T+12s</div>
+          <div class="ps-title">CSI Computed</div>
+          <div class="ps-desc">Physics model calculates stress</div>
+        </div>
+        <div class="ps-item">
+          <div class="ps-node" id="pn2">⚡</div>
+          <div class="ps-time">T+28s</div>
+          <div class="ps-title">Trigger Fired</div>
+          <div class="ps-desc">Threshold breach activates</div>
+        </div>
+        <div class="ps-item">
+          <div class="ps-node" id="pn3">📜</div>
+          <div class="ps-time">T+45s</div>
+          <div class="ps-title">Smart Contract</div>
+          <div class="ps-desc">PMFBY + DBT rails execute</div>
+        </div>
+        <div class="ps-item">
+          <div class="ps-node" id="pn4">💳</div>
+          <div class="ps-time">T+89s</div>
+          <div class="ps-title">Farmer Paid</div>
+          <div class="ps-desc">UPI transfer confirmed</div>
+        </div>
+      </div>
+      <div class="pipeline-cta-bar">
+        <button class="pipeline-run-btn" onclick="runPipeline()">▶ Simulate Pipeline</button>
+        <div class="pipeline-timer" id="pipelineTimer">00.00s</div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end home screen -->
+
+<!-- ═══════════════════════════
+     INTELLIGENCE SCREEN
+═══════════════════════════ -->
+<div class="screen" id="screen-intelligence">
+  <div style="padding-top:64px">
+
+    <!-- CSI SECTION -->
+    <section class="csi-section">
+      <div class="section-tag">Climate Stress Index</div>
+      <h2 class="section-title">Physics, not prediction.</h2>
+      <p class="section-sub">CSI = f(SAR + NDVI + Rainfall + Carbon + Erosion). Empirically weighted from ground-truth validation across 14 agroclimatic zones.</p>
+      <div class="csi-layout">
+        <div class="csi-sliders">
+          <p style="font-size:13px;color:var(--text2);margin-bottom:28px;line-height:1.6">Adjust input variables to compute the Climate Stress Index in real-time. The model uses physics-derived weighting — not ML guesswork.</p>
+          <div class="slider-group">
+            <div class="slider-header"><span>🌱 Soil Moisture Deficit <span class="sw">40% weight</span></span><span class="sval" id="sm_val">62</span></div>
+            <input type="range" min="0" max="100" value="62" id="sm" oninput="updateCSI()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span>🌾 Crop Stress (NDVI deviation) <span class="sw">35% weight</span></span><span class="sval" id="cs_val">48</span></div>
+            <input type="range" min="0" max="100" value="48" id="cs" oninput="updateCSI()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span>🌧️ Rainfall Anomaly <span class="sw">15% weight</span></span><span class="sval" id="rf_val">71</span></div>
+            <input type="range" min="0" max="100" value="71" id="rf" oninput="updateCSI()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span>🏔️ Erosion Risk (SAR) <span class="sw">7% weight</span></span><span class="sval" id="er_val">35</span></div>
+            <input type="range" min="0" max="100" value="35" id="er" oninput="updateCSI()">
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span>🧬 Carbon Depletion Index <span class="sw">3% weight</span></span><span class="sval" id="cd_val">28</span></div>
+            <input type="range" min="0" max="100" value="28" id="cd" oninput="updateCSI()">
+          </div>
+
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:16px">
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:12px">Formula</div>
+            <div style="font-family:'DM Mono',monospace;font-size:13px;color:var(--green);line-height:2">CSI = (SM × 0.40) + (CS × 0.35) + (RF × 0.15) + (ER × 0.07) + (CD × 0.03)</div>
+          </div>
+        </div>
+        <div class="csi-output">
+          <div class="csi-ring-wrap">
+            <svg width="180" height="180" viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="72" fill="none" stroke="var(--border)" stroke-width="10"/>
+              <circle cx="90" cy="90" r="72" fill="none" stroke="var(--green)" stroke-width="10" stroke-linecap="round" stroke-dasharray="452.4" id="csiRingFill" style="stroke-dashoffset:180;transition:stroke-dashoffset 0.6s ease,stroke 0.4s ease"/>
+            </svg>
+            <div class="csi-ring-center">
+              <div class="csi-ring-num" id="csiScore">56</div>
+              <div class="csi-ring-label">CSI Score</div>
+            </div>
+          </div>
+          <div class="csi-status"><span class="csi-status-badge cs-medium" id="csiStatusBadge">⚡ MODERATE STRESS</span></div>
+          <div class="csi-factors-list">
+            <div class="cf-row"><span class="cf-name">Soil Moisture</span><div class="cf-bar-track"><div class="cf-bar" id="cfbar_sm" style="width:62%;background:var(--amber)"></div></div><span class="cf-val" id="cf_sm">62</span></div>
+            <div class="cf-row"><span class="cf-name">Crop Stress</span><div class="cf-bar-track"><div class="cf-bar" id="cfbar_cs" style="width:48%;background:var(--green)"></div></div><span class="cf-val" id="cf_cs">48</span></div>
+            <div class="cf-row"><span class="cf-name">Rainfall</span><div class="cf-bar-track"><div class="cf-bar" id="cfbar_rf" style="width:71%;background:var(--red)"></div></div><span class="cf-val" id="cf_rf">71</span></div>
+            <div class="cf-row"><span class="cf-name">Erosion</span><div class="cf-bar-track"><div class="cf-bar" id="cfbar_er" style="width:35%;background:var(--green)"></div></div><span class="cf-val" id="cf_er">35</span></div>
+            <div class="cf-row"><span class="cf-name">Carbon</span><div class="cf-bar-track"><div class="cf-bar" id="cfbar_cd" style="width:28%;background:var(--green)"></div></div><span class="cf-val" id="cf_cd">28</span></div>
+          </div>
+          <div class="csi-action">
+            <button class="csi-btn" onclick="triggerCSI()">⚡ Trigger Smart Contract</button>
+            <div class="csi-trigger-msg" id="csiTriggerMsg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULES -->
+    <div class="modules-section">
+      <div class="modules-inner">
+        <div class="section-tag">Phase 2 Modules</div>
+        <h2 class="section-title">Extending the pipeline.</h2>
+        <p class="section-sub">BHUMI's Phase 2 expands from detection + payment to soil biology restoration and microclimate protection.</p>
+        <div class="modules-grid">
+          <div class="module-card module-mitra">
+            <div class="mod-label">Module 01</div>
+            <div class="mod-name" style="color:var(--green)">MITRA</div>
+            <div class="mod-full">Mycorrhizal Health Index</div>
+            <div class="mod-tech-stack">
+              <span class="mod-tech">Electrochemical Impedance</span>
+              <span class="mod-tech">ResourceSat-3 NIR</span>
+              <span class="mod-tech">Soil Biology</span>
+              <span class="mod-tech">LoRa Sensors</span>
+            </div>
+            <div class="mod-features">
+              <div class="mod-feat">
+                <div class="mod-feat-icon" style="background:rgba(61,220,104,0.1)">🍄</div>
+                <div class="mod-feat-text"><h5>Fungal Network Mapping</h5><p>Electrochemical impedance probes map mycorrhizal connectivity at 0–30cm depth, correlated with NIR spectral signatures from ResourceSat-3.</p></div>
+              </div>
+              <div class="mod-feat">
+                <div class="mod-feat-icon" style="background:rgba(61,220,104,0.1)">🌱</div>
+                <div class="mod-feat-text"><h5>Soil Biology Restoration</h5><p>Detects microbiome collapse before visible crop stress. Triggers targeted bio-inoculant kit dispatch for farmers.</p></div>
+              </div>
+              <div class="mod-feat">
+                <div class="mod-feat-icon" style="background:rgba(61,220,104,0.1)">📦</div>
+                <div class="mod-feat-text"><h5>MITRA Soil Kit</h5><p>Physical restoration kit containing mycorrhizal inoculants, organic amendments — dispatched automatically on alert.</p></div>
+              </div>
+            </div>
+            <div class="mod-eta mod-eta-mitra">→ Q3 2025 · Pilot in Kurnool</div>
+          </div>
+          <div class="module-card module-kaal">
+            <div class="mod-label">Module 02</div>
+            <div class="mod-name" style="color:var(--blue)">KAAL</div>
+            <div class="mod-full">Microclimate Intelligence Network</div>
+            <div class="mod-tech-stack">
+              <span class="mod-tech">LoRaWAN Mesh</span>
+              <span class="mod-tech">INSAT-3DR</span>
+              <span class="mod-tech">Thermal Calibration</span>
+              <span class="mod-tech">Edge AI</span>
+            </div>
+            <div class="mod-features">
+              <div class="mod-feat">
+                <div class="mod-feat-icon" style="background:rgba(91,156,246,0.1)">📡</div>
+                <div class="mod-feat-text"><h5>LoRaWAN Sensor Mesh</h5><p>500m-range sensor nodes covering 5km² per hub. Real-time temperature, humidity, wind, and leaf wetness at field level.</p></div>
+              </div>
+              <div class="mod-feat">
+                <div class="mod-feat-icon" style="background:rgba(91,156,246,0.1)">🌡️</div>
+                <div class="mod-feat-text"><h5>Temperature Inversion Protection</h5><p>INSAT-3DR thermal calibration detects inversion events 6–8 hours ahead. SMS alerts in local language dispatched instantly.</p></div>
+              </div>
+              <div class="mod-feat">
+                <div class="mod-feat-icon" style="background:rgba(91,156,246,0.1)">📦</div>
+                <div class="mod-feat-text"><h5>KAAL Weather Station Kit</h5><p>Ruggedized LoRa weather node for farm-level deployment. Solar-powered, 5-year battery backup, IP67 rated.</p></div>
+              </div>
+            </div>
+            <div class="mod-eta mod-eta-kaal">→ Q1 2026 · 3-state pilot</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROADMAP -->
+    <section class="roadmap-section">
+      <div class="section-tag">From Pilot to Nation</div>
+      <h2 class="section-title">Scaling India's<br>agricultural OS.</h2>
+      <div class="roadmap-track">
+        <div class="rt-phase">
+          <div class="rt-phase-dot done"></div>
+          <div class="rt-content">
+            <div class="rt-phase-tag">Phase 1 · Complete</div>
+            <div class="rt-phase-name">Field Pilot</div>
+            <ul class="rt-items">
+              <li class="done-item">Live NISAR + Sentinel feeds</li>
+              <li class="done-item">CSI engine validated</li>
+              <li class="done-item">90s pipeline tested</li>
+              <li class="done-item">30-day working prototype</li>
+              <li class="done-item">NRSC/ISRO integration</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rt-phase">
+          <div class="rt-phase-dot active"></div>
+          <div class="rt-content">
+            <div class="rt-phase-tag">Phase 2 · Active</div>
+            <div class="rt-phase-name">District Pilot</div>
+            <ul class="rt-items">
+              <li>Kurnool 3,275 plots live</li>
+              <li>MITRA module integration</li>
+              <li>WhatsApp Telugu/Hindi alerts</li>
+              <li>PMFBY rails connected</li>
+              <li>DBT disbursement active</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rt-phase">
+          <div class="rt-phase-dot"></div>
+          <div class="rt-content">
+            <div class="rt-phase-tag">Phase 3 · 2025</div>
+            <div class="rt-phase-name">State Rollout</div>
+            <ul class="rt-items">
+              <li>Andhra Pradesh full coverage</li>
+              <li>Telangana integration</li>
+              <li>KAAL mesh deployment</li>
+              <li>Soil kit logistics network</li>
+              <li>State agri dept partnership</li>
+            </ul>
+          </div>
+        </div>
+        <div class="rt-phase">
+          <div class="rt-phase-dot"></div>
+          <div class="rt-content">
+            <div class="rt-phase-tag">Phase 4 · India</div>
+            <div class="rt-phase-name">National Scale</div>
+            <ul class="rt-items">
+              <li>140M farmers onboarded</li>
+              <li>All 14 agroclimatic zones</li>
+              <li>Full PMFBY + DBT integration</li>
+              <li>Hardware kit national network</li>
+              <li>Carbon credit marketplace</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     FARMERS SCREEN
+═══════════════════════════ -->
+<div class="screen" id="screen-farmers">
+  <div style="padding-top:64px">
+    <section class="farmer-section">
+      <div class="section-tag">Farmer Connect</div>
+      <h2 class="section-title">Every plot. Every farmer.<br>Real-time.</h2>
+      <p class="section-sub">BHUMI monitors 3,275 active plots across Kurnool and Nandyal districts. Each farmer receives multilingual alerts and automatic compensation.</p>
+      <div class="farmer-layout">
+        <div class="farmer-profiles" id="farmerProfiles"></div>
+        <div class="farmer-detail-panel">
+          <div class="fdp-status">
+            <div class="fdp-label">Plot Status</div>
+            <div class="fdp-live"><span class="live-dot"></span>Live Feed</div>
+          </div>
+          <div id="fdp-farmer-name" style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px">Ramesh Shinde</div>
+          <div id="fdp-farmer-loc" style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:16px">PLOT-KU-2847 · Kurnool · Cotton · 3.2 ha</div>
+          <div class="fdp-chart">
+            <canvas id="farmerChart" width="400" height="100"></canvas>
+          </div>
+          <div id="fdp-csi-row" style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+            <div style="flex:1;background:var(--bg3);border-radius:8px;padding:12px">
+              <div style="font-size:11px;color:var(--text3);margin-bottom:4px">CSI Score</div>
+              <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--red)" id="fdp-csi">74</div>
+            </div>
+            <div style="flex:1;background:var(--bg3);border-radius:8px;padding:12px">
+              <div style="font-size:11px;color:var(--text3);margin-bottom:4px">NDVI</div>
+              <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--amber)" id="fdp-ndvi">0.38</div>
+            </div>
+            <div style="flex:1;background:var(--bg3);border-radius:8px;padding:12px">
+              <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Soil Moist.</div>
+              <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--amber)" id="fdp-moist">31%</div>
+            </div>
+          </div>
+          <div class="fdp-actions">
+            <button class="fdp-action-btn fda-whatsapp" onclick="sendWhatsApp()">📱 Send WhatsApp Alert (Telugu)</button>
+            <button class="fdp-action-btn fda-alert" onclick="triggerManualAlert()">⚠️ Trigger Emergency Alert</button>
+            <button class="fdp-action-btn fda-kit" onclick="dispatchKit()">📦 Dispatch Soil Restoration Kit</button>
+          </div>
+          <div class="fdp-history">
+            <div class="fdp-hist-title">Payment History</div>
+            <div class="hist-item"><span>Kharif 2024 · Smart Contract</span><span class="hist-amount">+₹18,400</span><span class="hist-date">12 Sep</span></div>
+            <div class="hist-item"><span>Rabi 2023-24 · PMFBY</span><span class="hist-amount">+₹12,800</span><span class="hist-date">03 Feb</span></div>
+            <div class="hist-item"><span>Soil Kit Subsidy</span><span class="hist-amount">+₹2,200</span><span class="hist-date">18 Jan</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     LIVE MAP SCREEN
+═══════════════════════════ -->
+<div class="screen" id="screen-map">
+  <div class="map-layout" style="margin-top:64px">
+    <div class="map-canvas">
+      <canvas id="mainMapCanvas"></canvas>
+      <div class="map-toolbar">
+        <div class="map-layer-btn active" onclick="toggleLayer(this,'csi')"><div class="map-layer-dot" style="background:var(--green)"></div>CSI Heat Map</div>
+        <div class="map-layer-btn" onclick="toggleLayer(this,'ndvi')"><div class="map-layer-dot" style="background:var(--blue)"></div>NDVI Layer</div>
+        <div class="map-layer-btn" onclick="toggleLayer(this,'sar')"><div class="map-layer-dot" style="background:var(--teal)"></div>SAR Subsurface</div>
+        <div class="map-layer-btn" onclick="toggleLayer(this,'soil')"><div class="map-layer-dot" style="background:var(--amber)"></div>Soil Moisture</div>
+      </div>
+      <div class="map-legend-box">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:8px">CSI Index</div>
+        <div class="legend-item"><div class="li-swatch" style="background:#ef6060"></div>75–100 Critical</div>
+        <div class="legend-item"><div class="li-swatch" style="background:#f5b731"></div>50–74 Moderate</div>
+        <div class="legend-item"><div class="li-swatch" style="background:#3ddc68"></div>25–49 Healthy</div>
+        <div class="legend-item"><div class="li-swatch" style="background:#5b9cf6"></div>Water Body</div>
+      </div>
+      <div class="map-info-tooltip" id="mapTooltip"></div>
+    </div>
+    <div class="map-sidebar">
+      <div class="ms-header">
+        <div class="ms-title">Kurnool District</div>
+        <div class="ms-sub">Live monitoring · 3,275 plots</div>
+      </div>
+      <div class="ms-stat-grid">
+        <div class="ms-stat"><div class="sv" style="color:var(--red)">284</div><div class="sl">High Risk Plots</div></div>
+        <div class="ms-stat"><div class="sv" style="color:var(--amber)">612</div><div class="sl">Moderate Risk</div></div>
+        <div class="ms-stat"><div class="sv" style="color:var(--green)">2,379</div><div class="sl">Healthy Plots</div></div>
+        <div class="ms-stat"><div class="sv">₹48.2L</div><div class="sl">Payouts YTD</div></div>
+      </div>
+      <div class="ms-section-title" style="margin-top:20px">Blocks by CSI Risk</div>
+      <div id="districtList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     KITS SCREEN
+═══════════════════════════ -->
+<div class="screen" id="screen-kits">
+  <div style="padding-top:64px">
+    <section class="kits-section">
+      <div class="kits-header-row">
+        <div>
+          <div class="section-tag">Hardware + Software Platform</div>
+          <h2 class="section-title">Future Kits.</h2>
+          <p class="section-sub">BHUMI bridges the digital-physical gap. Our decision platform triggers physical interventions — soil kits, sensors, stations — dispatched to farmers automatically.</p>
+        </div>
+        <div style="text-align:right">
+          <div class="chip">🛰 Software Decision Layer</div>
+          <div style="color:var(--text3);font-size:12px;margin-top:8px;font-family:'DM Mono',monospace">↕</div>
+          <div class="chip" style="margin-top:0">📦 Hardware Intervention Layer</div>
+        </div>
+      </div>
+      <div class="kits-grid" id="kitsGrid"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     LEARN SCREEN (YouTube)
+═══════════════════════════ -->
+<div class="screen" id="screen-learn">
+  <div style="padding-top:64px">
+    <div class="yt-section">
+      <div class="yt-inner">
+        <div class="section-tag">Knowledge Hub</div>
+        <h2 class="section-title">Learn from the field.</h2>
+        <p class="section-sub">Curated resources on satellite agriculture, soil science, precision farming, and India's agri-tech ecosystem.</p>
+        <div class="yt-tabs" id="ytTabs"></div>
+        <div class="yt-grid" id="ytGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- YT MODAL -->
+<div class="yt-modal" id="ytModal">
+  <div class="yt-modal-inner">
+    <div class="yt-modal-header">
+      <div id="ytModalTitle" style="font-family:'Syne',sans-serif;font-weight:600;font-size:16px"></div>
+      <button class="yt-modal-close" onclick="closeYT()">✕</button>
+    </div>
+    <div class="yt-iframe-wrap">
+      <iframe id="ytIframe" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="fb-name">BH<span>U</span>MI</div>
+        <p>Autonomous agricultural intelligence for India. Satellite-to-payment in under 90 seconds. Building the OS for Indian farming.</p>
+        <div class="footer-social">
+          <div class="fs-btn">𝕏</div>
+          <div class="fs-btn">in</div>
+          <div class="fs-btn">gh</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a onclick="showScreen('intelligence')">CSI Engine</a>
+        <a onclick="showScreen('map')">Live Map</a>
+        <a onclick="showScreen('farmers')">Farmer Connect</a>
+        <a>API Access</a>
+      </div>
+      <div class="footer-col">
+        <h4>Hardware Kits</h4>
+        <a onclick="showScreen('kits')">MITRA Soil Kit</a>
+        <a onclick="showScreen('kits')">KAAL Weather Station</a>
+        <a onclick="showScreen('kits')">Carbon Probe Kit</a>
+        <a onclick="showScreen('kits')">View All Kits</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a onclick="showScreen('learn')">Knowledge Hub</a>
+        <a>ISRO Data Portal</a>
+        <a>PMFBY Docs</a>
+        <a>Research Papers</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2025 BHUMI Technologies Pvt. Ltd. · Built on India's own data infrastructure.</div>
+      <div class="footer-mission">भारत के लिए · For India</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  const el=document.getElementById('screen-'+id);
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='map') setTimeout(initMap,100);
+  if(id==='farmers') setTimeout(()=>{initFarmerChart();renderFarmerProfiles();},100);
+  if(id==='kits') renderKits();
+  if(id==='learn') renderYT();
+  if(id==='home') setTimeout(()=>{renderSatStrip();initSatCanvas();},100);
+  if(id==='intelligence') setTimeout(()=>{updateCSI();},100);
+}
+
+// ═══════════════════════════════════════════
+// CURSOR
+// ═══════════════════════════════════════════
+const cur=document.getElementById('cursor'),curR=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+function animCursor(){rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(animCursor)}
+animCursor();
+
+// ═══════════════════════════════════════════
+// SAT STRIP (rendered canvases)
+// ═══════════════════════════════════════════
+const satData=[
+  {label:'Kurnool Block · NDVI · 2024-12-14',badge:'NDVI',type:'ndvi'},
+  {label:'Nandyal District · SAR Moisture',badge:'SAR',type:'sar'},
+  {label:'Adoni Block · Thermal Anomaly',badge:'THERMAL',type:'thermal'},
+  {label:'Kurnool · Carbon Depletion Map',badge:'CARBON',type:'carbon'},
+  {label:'Yemmiganur · Erosion Risk',badge:'EROSION',type:'erosion'},
+  {label:'Kodumur · Composite CSI',badge:'CSI',type:'csi'},
+  {label:'Mantralayam · Rainfall Anomaly',badge:'IMD',type:'rain'},
+  {label:'Panyam Block · Soil Moisture',badge:'SOIL',type:'soil'},
+];
+function renderSatStrip(){
+  const track=document.getElementById('satScrollTrack');
+  if(!track)return;
+  // duplicate for seamless loop
+  const all=[...satData,...satData];
+  track.innerHTML=all.map((s,i)=>`<div class="sat-img"><canvas id="ssi${i}" width="280" height="160"></canvas><div class="sat-img-label">${s.label}</div><div class="sat-img-badge">${s.badge}</div></div>`).join('');
+  all.forEach((s,i)=>drawSatThumb(document.getElementById('ssi'+i),s.type));
+}
+function drawSatThumb(canvas,type){
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.width,h=canvas.height;
+  // draw fake satellite imagery
+  const palette={
+    ndvi:[[0.05,'#0d2b0d'],[0.3,'#1a5c1a'],[0.6,'#3ddc68'],[0.8,'#86efac'],[1,'#bbf7d0']],
+    sar:[[0,'#060a1a'],[0.3,'#1a2b4a'],[0.6,'#2b5ba0'],[0.85,'#5b9cf6'],[1,'#bfdbfe']],
+    thermal:[[0,'#1a0a06'],[0.3,'#7c2d12'],[0.6,'#ea580c'],[0.85,'#fb923c'],[1,'#fed7aa']],
+    carbon:[[0,'#0a0e06'],[0.3,'#1a330e'],[0.6,'#365314'],[0.85,'#65a30d'],[1,'#d9f99d']],
+    erosion:[[0,'#1a0e06'],[0.3,'#7c3a0c'],[0.6,'#ca8a04'],[0.85,'#fbbf24'],[1,'#fef9c3']],
+    csi:[[0,'#0a140e'],[0.3,'#14532d'],[0.5,'#ca8a04'],[0.7,'#dc2626'],[1,'#7f1d1d']],
+    rain:[[0,'#060a18'],[0.3,'#1e3a8a'],[0.6,'#1d4ed8'],[0.85,'#60a5fa'],[1,'#e0f2fe']],
+    soil:[[0,'#0a0a06'],[0.3,'#451a03'],[0.6,'#92400e'],[0.85,'#d97706'],[1,'#fef3c7']],
+  };
+  const pal=palette[type]||palette.ndvi;
+  function getColor(v){
+    for(let i=1;i<pal.length;i++){if(v<=pal[i][0]){const t=(v-pal[i-1][0])/(pal[i][0]-pal[i-1][0]);return lerpColor(pal[i-1][1],pal[i][1],t)}}return pal[pal.length-1][1]}
+  function lerpColor(a,b,t){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=Math.round(((pa>>16)&255)*( 1-t)+((pb>>16)&255)*t);const g=Math.round(((pa>>8)&255)*(1-t)+((pb>>8)&255)*t);const bl=Math.round((pa&255)*(1-t)+(pb&255)*t);return `rgb(${r},${g},${bl})`}
+  // simple perlin-like using sin
+  for(let y=0;y<h;y+=4){for(let x=0;x<w;x+=4){
+    const v=Math.abs(Math.sin(x*0.04+y*0.06+type.charCodeAt(0)*0.1)*Math.cos(y*0.03-x*0.02)*Math.sin((x+y)*0.015));
+    ctx.fillStyle=getColor(v);
+    ctx.fillRect(x,y,4,4);
+  }}
+  // grid overlay
+  ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+  for(let x=0;x<w;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+  for(let y=0;y<h;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+}
+function initSatCanvas(){
+  const canvas=document.getElementById('satCanvas');
+  if(!canvas)return;
+  drawSatThumb(canvas,'csi');
+  // add animated scan line
+  let scanY=0;
+  function animate(){
+    const ctx=canvas.getContext('2d');
+    ctx.clearRect(0,scanY-2,canvas.width,4);
+    drawSatThumb(canvas,'csi');
+    ctx.fillStyle='rgba(61,220,104,0.15)';
+    ctx.fillRect(0,scanY,canvas.width,2);
+    ctx.fillStyle='rgba(61,220,104,0.4)';
+    ctx.fillRect(0,scanY,canvas.width,1);
+    scanY=(scanY+1)%canvas.height;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ═══════════════════════════════════════════
+// CSI ENGINE
+// ═══════════════════════════════════════════
+function updateCSI(){
+  const sm=+document.getElementById('sm').value;
+  const cs=+document.getElementById('cs').value;
+  const rf=+document.getElementById('rf').value;
+  const er=+document.getElementById('er').value;
+  const cd=+document.getElementById('cd').value;
+  const score=Math.round(sm*0.40+cs*0.35+rf*0.15+er*0.07+cd*0.03);
+  document.getElementById('sm_val').textContent=sm;
+  document.getElementById('cs_val').textContent=cs;
+  document.getElementById('rf_val').textContent=rf;
+  document.getElementById('er_val').textContent=er;
+  document.getElementById('cd_val').textContent=cd;
+  document.getElementById('csiScore').textContent=score;
+  ['sm','cs','rf','er','cd'].forEach(k=>{
+    const v=+document.getElementById(k).value;
+    const el=document.getElementById('cf_'+k);
+    const bar=document.getElementById('cfbar_'+k);
+    if(el)el.textContent=v;
+    if(bar){bar.style.width=v+'%';bar.style.background=v>66?'var(--red)':v>33?'var(--amber)':'var(--green)'}
+  });
+  const ring=document.getElementById('csiRingFill');
+  const circ=452.4;
+  const offset=circ*(1-score/100);
+  ring.style.strokeDashoffset=offset;
+  ring.style.stroke=score>74?'var(--red)':score>49?'var(--amber)':'var(--green)';
+  const badge=document.getElementById('csiStatusBadge');
+  if(score>74){badge.textContent='🔴 HIGH STRESS — TRIGGER RECOMMENDED';badge.className='csi-status-badge cs-high'}
+  else if(score>49){badge.textContent='⚡ MODERATE STRESS — MONITORING';badge.className='csi-status-badge cs-medium'}
+  else{badge.textContent='✅ LOW STRESS — HEALTHY';badge.className='csi-status-badge cs-low'}
+}
+function triggerCSI(){
+  const score=+document.getElementById('csiScore').textContent;
+  const msg=document.getElementById('csiTriggerMsg');
+  if(score<50){msg.style.color='var(--text3)';msg.textContent='CSI too low — threshold not met (min 50)';return}
+  msg.style.color='var(--amber)';msg.textContent='⟳ Verifying with NISAR feed...';
+  setTimeout(()=>{msg.style.color='var(--green)';msg.textContent=`✓ Smart contract SC-${Math.floor(Math.random()*9000+1000)} triggered — ₹${(score*280).toLocaleString('en-IN')} queued for 284 farmers`;},1600);
+}
+
+// ═══════════════════════════════════════════
+// PIPELINE SIMULATION
+// ═══════════════════════════════════════════
+let pipelineRunning=false;
+function runPipeline(){
+  if(pipelineRunning)return;
+  pipelineRunning=true;
+  const timer=document.getElementById('pipelineTimer');
+  timer.textContent='00.00s';timer.className='pipeline-timer running';
+  for(let i=0;i<5;i++){
+    const n=document.getElementById('pn'+i);
+    if(n){n.classList.remove('active','done');n.style.border='2px solid var(--border2)';n.style.background='var(--bg)'}
+  }
+  let start=Date.now(),step=0;
+  const delays=[0,1200,2400,3800,5200];
+  const icons=['🛰️','📡','⚡','📜','💳'];
+  delays.forEach((d,i)=>{
+    setTimeout(()=>{
+      if(i>0){const prev=document.getElementById('pn'+(i-1));if(prev){prev.classList.remove('active');prev.classList.add('done');prev.style.border='2px solid var(--green)';prev.style.background='var(--green4)'}}
+      const cur=document.getElementById('pn'+i);if(cur){cur.classList.add('active');cur.style.border='2px solid var(--amber)';cur.style.background='rgba(245,183,49,0.2)'}
+    },d);
+  });
+  setTimeout(()=>{
+    const last=document.getElementById('pn4');if(last){last.classList.remove('active');last.classList.add('done');last.style.border='2px solid var(--green)';last.style.background='var(--green4)'}
+    timer.textContent='89.3s';timer.className='pipeline-timer done';
+    pipelineRunning=false;
+  },6400);
+  const tick=()=>{if(pipelineRunning){timer.textContent=((Date.now()-start)/1000).toFixed(1)+'s';requestAnimationFrame(tick)}};
+  tick();
+}
+
+// ═══════════════════════════════════════════
+// MAP
+// ═══════════════════════════════════════════
+const districts=[
+  {name:'Kurnool',plots:824,risk:'high',csi:68,payouts:'₹48.2L',x:0.45,y:0.4},
+  {name:'Nandyal',plots:612,risk:'medium',csi:44,payouts:'₹31.8L',x:0.6,y:0.55},
+  {name:'Adoni',plots:538,risk:'medium',csi:38,payouts:'₹24.1L',x:0.3,y:0.6},
+  {name:'Yemmiganur',plots:411,risk:'low',csi:26,payouts:'₹14.6L',x:0.25,y:0.45},
+  {name:'Kodumur',plots:328,risk:'high',csi:61,payouts:'₹41.2L',x:0.55,y:0.35},
+  {name:'Alur',plots:298,risk:'medium',csi:35,payouts:'₹18.9L',x:0.7,y:0.4},
+  {name:'Mantralayam',plots:264,risk:'low',csi:22,payouts:'₹9.4L',x:0.38,y:0.7},
+  {name:'Panyam',plots:567,risk:'low',csi:30,payouts:'₹19.7L',x:0.65,y:0.65},
+];
+let activeLayer='csi';
+function toggleLayer(el,layer){
+  document.querySelectorAll('.map-layer-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');activeLayer=layer;drawMap();
+}
+function initMap(){
+  const canvas=document.getElementById('mainMapCanvas');
+  if(!canvas)return;
+  canvas.width=canvas.offsetWidth||800;canvas.height=canvas.offsetHeight||600;
+  drawMap();
+  canvas.addEventListener('mousemove',onMapHover);
+  canvas.addEventListener('click',onMapClick);
+  renderDistrictList();
+}
+function drawMap(){
+  const canvas=document.getElementById('mainMapCanvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  // background
+  ctx.fillStyle='#0a1a0c';ctx.fillRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle='rgba(61,220,104,0.04)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  // satellite texture
+  for(let y=0;y<H;y+=6){for(let x=0;x<W;x+=6){
+    const v=Math.abs(Math.sin(x*0.02+y*0.03)*Math.cos(y*0.025-x*0.018));
+    const colors={csi:v>0.6?`rgba(239,96,96,${v*0.4})`:v>0.3?`rgba(245,183,49,${v*0.3})`:`rgba(61,220,104,${v*0.25})`,
+      ndvi:v>0.7?`rgba(187,247,208,${v*0.5})`:v>0.3?`rgba(61,220,104,${v*0.4})`:`rgba(13,43,13,${v*0.6})`,
+      sar:`rgba(91,156,246,${v*0.35})`,
+      soil:v>0.5?`rgba(245,183,49,${v*0.4})`:`rgba(139,69,19,${v*0.3})`};
+    ctx.fillStyle=colors[activeLayer]||colors.csi;
+    ctx.fillRect(x,y,6,6);
+  }}
+  // plot clusters
+  districts.forEach(d=>{
+    const px=d.x*W,py=d.y*H;
+    const r=Math.sqrt(d.plots)*1.1;
+    const color=d.risk==='high'?'rgba(239,96,96,0.35)':d.risk==='medium'?'rgba(245,183,49,0.3)':'rgba(61,220,104,0.25)';
+    const borderColor=d.risk==='high'?'#ef6060':d.risk==='medium'?'#f5b731':'#3ddc68';
+    const grd=ctx.createRadialGradient(px,py,0,px,py,r);
+    grd.addColorStop(0,color);grd.addColorStop(1,'transparent');
+    ctx.fillStyle=grd;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=borderColor;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.arc(px,py,r*0.6,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);
+    // label
+    ctx.fillStyle='rgba(6,10,6,0.75)';ctx.beginPath();ctx.roundRect(px-30,py-10,60,20,4);ctx.fill();
+    ctx.fillStyle='#dce8dc';ctx.font='bold 10px Syne, sans-serif';ctx.textAlign='center';
+    ctx.fillText(d.name,px,py+3);
+    ctx.fillStyle=borderColor;ctx.font='9px DM Mono, monospace';
+    ctx.fillText('CSI '+d.csi,px,py+15);
+  });
+}
+function onMapHover(e){
+  const canvas=document.getElementById('mainMapCanvas');
+  const rect=canvas.getBoundingClientRect();
+  const mx=(e.clientX-rect.left),my=(e.clientY-rect.top);
+  const W=canvas.width,H=canvas.height;
+  const tooltip=document.getElementById('mapTooltip');
+  let found=null;
+  districts.forEach(d=>{const px=d.x*W,py=d.y*H;if(Math.hypot(mx-px,my-py)<Math.sqrt(d.plots)*0.9)found=d});
+  if(found){
+    tooltip.style.display='block';tooltip.style.left=(e.clientX-rect.left+12)+'px';tooltip.style.top=(e.clientY-rect.top-20)+'px';
+    const rColor=found.risk==='high'?'#ef6060':found.risk==='medium'?'#f5b731':'#3ddc68';
+    tooltip.innerHTML=`<div style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:6px">${found.name}</div>
+    <div style="font-size:11px;color:var(--text2)">${found.plots} plots · CSI <span style="color:${rColor}">${found.csi}</span></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px">Payouts YTD: <span style="color:var(--green)">${found.payouts}</span></div>`;
+  } else {tooltip.style.display='none'}
+}
+function onMapClick(e){
+  const canvas=document.getElementById('mainMapCanvas');
+  const rect=canvas.getBoundingClientRect();
+  const mx=(e.clientX-rect.left),my=(e.clientY-rect.top);
+  const W=canvas.width,H=canvas.height;
+  districts.forEach(d=>{if(Math.hypot(mx-(d.x*W),my-(d.y*H))<Math.sqrt(d.plots)*0.9){
+    alert(`${d.name}\n${d.plots} monitored plots\nCSI Score: ${d.csi}\nRisk: ${d.risk.toUpperCase()}\nYTD Payouts: ${d.payouts}`);
+  }});
+}
+function renderDistrictList(){
+  const c=document.getElementById('districtList');
+  if(!c)return;
+  c.innerHTML=districts.sort((a,b)=>b.csi-a.csi).map(d=>`
+    <div class="dist-row">
+      <span>${d.name}</span>
+      <span class="dist-csi">${d.csi}</span>
+      <span class="dist-risk ${d.risk==='high'?'risk-hi':d.risk==='medium'?'risk-me':'risk-lo'}">${d.risk.toUpperCase()}</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+// FARMERS
+// ═══════════════════════════════════════════
+const farmers=[
+  {id:'KU-2847',name:'Ramesh Shinde',loc:'Kurnool · Cotton · 3.2 ha',csi:74,ndvi:'0.38',moist:'31%',risk:'high',crop:'Cotton',paid:'₹18,400',avatar:'RS',story:'"The satellite caught it before I even saw the yellowing. The payment arrived before I could file."'},
+  {id:'KU-1204',name:'Lakshmi Devi',loc:'Kodumur · Groundnut · 2.8 ha',csi:61,ndvi:'0.45',moist:'38%',risk:'high',crop:'Groundnut',paid:'₹14,200',avatar:'LD',story:'"BHUMI paid me in minutes after the heat wave. No paperwork. First time I believed in crop insurance."'},
+  {id:'NA-0891',name:'Venkat Rao',loc:'Nandyal · Red Chilli · 1.6 ha',csi:44,ndvi:'0.57',moist:'52%',risk:'medium',crop:'Red Chilli',paid:'₹8,600',avatar:'VR',story:'"The soil kit they sent restored my land. Next season I used 30% less fertilizer. My costs dropped."'},
+  {id:'AD-3312',name:'Padmavathi B.',loc:'Adoni · Maize · 4.1 ha',csi:26,ndvi:'0.71',moist:'65%',risk:'low',crop:'Maize',paid:'₹0',avatar:'PB',story:'"Good readings this season. BHUMI tells me my soil carbon is improving after using the MITRA kit."'},
+];
+function renderFarmerProfiles(){
+  const c=document.getElementById('farmerProfiles');
+  if(!c)return;
+  c.innerHTML=farmers.map((f,i)=>`
+    <div class="farmer-card ${i===0?'selected':''}" onclick="selectFarmer(${i},this)">
+      <div class="fc-header">
+        <div class="fc-avatar">${f.avatar}</div>
+        <div><div class="fc-name">${f.name}</div><div class="fc-loc">${f.loc}</div></div>
+      </div>
+      <div class="fc-metrics">
+        <div class="fc-metric"><div class="mv" style="color:${f.csi>60?'var(--red)':f.csi>40?'var(--amber)':'var(--green)'}">${f.csi}</div><div class="ml">CSI</div></div>
+        <div class="fc-metric"><div class="mv">${f.ndvi}</div><div class="ml">NDVI</div></div>
+        <div class="fc-metric"><div class="mv" style="color:var(--green)">${f.paid}</div><div class="ml">Last Payout</div></div>
+      </div>
+      <div class="fc-story">${f.story}</div>
+    </div>`).join('');
+}
+function selectFarmer(i,el){
+  document.querySelectorAll('.farmer-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  const f=farmers[i];
+  document.getElementById('fdp-farmer-name').textContent=f.name;
+  document.getElementById('fdp-farmer-loc').textContent=`PLOT-${f.id} · ${f.loc}`;
+  document.getElementById('fdp-csi').textContent=f.csi;
+  document.getElementById('fdp-csi').style.color=f.csi>60?'var(--red)':f.csi>40?'var(--amber)':'var(--green)';
+  document.getElementById('fdp-ndvi').textContent=f.ndvi;
+  document.getElementById('fdp-moist').textContent=f.moist;
+  initFarmerChart(f.csi);
+}
+let farmerChartAnim=null;
+function initFarmerChart(csi=74){
+  const canvas=document.getElementById('farmerChart');
+  if(!canvas)return;
+  if(farmerChartAnim)cancelAnimationFrame(farmerChartAnim);
+  canvas.width=canvas.offsetWidth*2||700;canvas.height=200;
+  canvas.style.width='100%';canvas.style.height='100px';
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  const pts=30;
+  const base=Array.from({length:pts},(_, i)=>csi+Math.sin(i*0.8)*12+Math.random()*8-4);
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const live=[...base,csi+(Math.sin(t*0.05)*8)];
+    const min=Math.min(...live)-5,max=Math.max(...live)+5;
+    ctx.strokeStyle='rgba(61,220,104,0.2)';ctx.lineWidth=1;
+    for(let y=0;y<H;y+=H/5){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    const grd=ctx.createLinearGradient(0,0,0,H);
+    grd.addColorStop(0,'rgba(61,220,104,0.3)');grd.addColorStop(1,'transparent');
+    ctx.beginPath();
+    live.forEach((v,i)=>{
+      const x=(i/(live.length-1))*W;
+      const y=H-((v-min)/(max-min))*H;
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle='var(--green)';ctx.lineWidth=3;ctx.stroke();
+    ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=grd;ctx.fill();
+    t++;farmerChartAnim=requestAnimationFrame(draw);
+  }
+  draw();
+}
+function sendWhatsApp(){alert('📱 WhatsApp alert sent in Telugu to farmer. Message: "మీ పొలంలో వ్యవసాయ ఒత్తిడి గుర్తించబడింది. ₹18,400 మీ ఖాతాలో జమ అవుతుంది."')}
+function triggerManualAlert(){alert('⚠️ Emergency alert triggered. SMS sent in Telugu + Hindi to farmer and local agronomist. Reference: ALT-'+Math.floor(Math.random()*9999))}
+function dispatchKit(){alert('📦 MITRA Soil Restoration Kit dispatched to PLOT-KU-2847. Expected delivery: 3-5 business days. Tracking: KIT-'+Math.floor(Math.random()*9999))}
+
+// ═══════════════════════════════════════════
+// KITS
+// ═══════════════════════════════════════════
+const kitsData=[
+  {
+    icon:'🛰️',type:'Software · Platform',name:'BHUMI Core',status:'live',statusLabel:'Live Now',
+    desc:'The decision intelligence layer. Satellite ingestion, CSI computation, smart contract execution. 90-second end-to-end pipeline.',
+    specs:['NISAR + Sentinel-1/2 real-time feeds','CSI physics engine, 14 agro zones','Smart contract + PMFBY integration','DBT payment rails, UPI direct'],
+    price:'₹0',priceSub:'/farmer (govt-subsidized)',ctaLabel:'Access Platform',ctaClass:'kc-live'
+  },
+  {
+    icon:'🍄',type:'Hardware + Software · Soil',name:'MITRA Kit',status:'q4',statusLabel:'Q3 2025',
+    desc:'Mycorrhizal Health Index module. Electrochemical impedance soil probe + MITRA cloud dashboard for soil biology restoration.',
+    specs:['EIS probe: 0–30cm soil depth scan','ResourceSat-3 NIR calibration','MITRA index dashboard','Bio-inoculant starter pack included'],
+    price:'₹2,400',priceSub:'/kit (₹800 after subsidy)',ctaLabel:'Pre-Register',ctaClass:'kc-soon'
+  },
+  {
+    icon:'📡',type:'Hardware · Weather',name:'KAAL Station',status:'2025',statusLabel:'Q1 2026',
+    desc:'LoRaWAN microclimate station with 5km mesh connectivity. Temperature inversion protection, real-time field-level weather.',
+    specs:['LoRa 5km range, solar-powered','INSAT-3DR thermal calibration','Temperature, humidity, leaf wetness','SMS alert in Telugu/Hindi/Marathi'],
+    price:'₹4,800',priceSub:'/station',ctaLabel:'Join Waitlist',ctaClass:'kc-soon'
+  },
+  {
+    icon:'🧬',type:'Hardware · Carbon',name:'Carbon Probe',status:'2026',statusLabel:'2026',
+    desc:'In-situ soil carbon measurement using NIR spectroscopy. Links to carbon credit marketplace for additional farmer income.',
+    specs:['NIR soil carbon spectroscopy','±0.2% organic carbon accuracy','Carbon credit registry linkage','Weekly automated measurements'],
+    price:'₹6,200',priceSub:'/probe',ctaLabel:'Join Waitlist',ctaClass:'kc-soon'
+  },
+  {
+    icon:'💧',type:'Hardware · Irrigation',name:'Hydro-Sense Kit',status:'2026',statusLabel:'2026',
+    desc:'Soil moisture array with precision irrigation trigger. Cuts water use by 35%. Integrates with drip irrigation controllers.',
+    specs:['6-node moisture array, 0–60cm','Real-time irrigation scheduling','PM-KUSUM solar pump integration','Water-use efficiency reporting'],
+    price:'₹3,600',priceSub:'/kit',ctaLabel:'Join Waitlist',ctaClass:'kc-soon'
+  },
+  {
+    icon:'🌡️',type:'Hardware · Diagnostics',name:'Agri Drone Pack',status:'2026',statusLabel:'2026',
+    desc:'Multispectral drone integration kit. Syncs with BHUMI platform for hyper-local NDVI, canopy temperature, and early blight detection.',
+    specs:['DJI Agras / Parrot Sequoia sync','5-band multispectral capture','Auto-upload to BHUMI cloud','Anomaly flagging within 2hrs'],
+    price:'₹18,000',priceSub:'/pack',ctaLabel:'Join Waitlist',ctaClass:'kc-soon'
+  },
+];
+function renderKits(){
+  const g=document.getElementById('kitsGrid');
+  if(!g)return;
+  g.innerHTML=kitsData.map(k=>`
+    <div class="kit-card ${k.status!=='live'?'coming-soon':''}">
+      <div class="kit-status-ribbon ks-${k.status}">${k.statusLabel}</div>
+      <div class="kit-icon" style="background:var(--card2)">${k.icon}</div>
+      <div class="kit-type">${k.type}</div>
+      <div class="kit-name">${k.name}</div>
+      <div class="kit-desc">${k.desc}</div>
+      <div class="kit-specs">${k.specs.map(s=>`<div class="kit-spec">${s}</div>`).join('')}</div>
+      <div class="kit-price-row">
+        <div class="kit-price">${k.price} <sub>${k.priceSub}</sub></div>
+        <button class="kit-cta ${k.ctaClass}">${k.ctaLabel}</button>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+// YOUTUBE
+// ═══════════════════════════════════════════
+const ytCategories=['All','Satellite Agriculture','Soil Science','Precision Farming','India Agri-Tech','Farmer Stories'];
+const ytVideos=[
+  {id:'GBYdblK2TLc',cat:'Satellite Agriculture',title:'How Satellite Remote Sensing Monitors Crop Health',duration:'14:32',channel:'ISRO Education',views:'2.1M views'},
+  {id:'p8rMBVoyCw0',cat:'Soil Science',title:'Soil Health Restoration: Mycorrhizal Fungi & Organic Carbon',duration:'22:14',channel:'ICAR - Indian Council',views:'890K views'},
+  {id:'y0_D5JeN_rk',cat:'Precision Farming',title:'SAR vs Optical Imagery in Agriculture: Key Differences',duration:'18:40',channel:'ESA Earth Observation',views:'1.4M views'},
+  {id:'6Af2TGSzLHM',cat:'India Agri-Tech',title:'PMFBY & Digital Crop Insurance: How India is Transforming',duration:'11:20',channel:'Ministry of Agriculture',views:'670K views'},
+  {id:'TaNx9EMXQLM',cat:'Farmer Stories',title:'Kurnool Farmers on Digital Agriculture & Satellite Monitoring',duration:'08:55',channel:'DD Kisan',views:'340K views'},
+  {id:'Ks-_Mh1QhMc',cat:'Satellite Agriculture',title:'NDVI & EVI: Vegetation Indices for Crop Monitoring Explained',duration:'25:10',channel:'NASA Goddard',views:'3.2M views'},
+  {id:'9sVWke7bMOM',cat:'Soil Science',title:'Carbon Sequestration in Dryland Agriculture',duration:'16:44',channel:'ICRISAT',views:'520K views'},
+  {id:'ULqGS4JnJg0',cat:'India Agri-Tech',title:'DBT in Agriculture: Direct Benefit Transfer for Farmers',duration:'09:15',channel:'PIB India',views:'1.1M views'},
+  {id:'hGJ_NbF7FcM',cat:'Precision Farming',title:'LoRaWAN for Smart Farming: Building IoT Sensor Networks',duration:'31:20',channel:'AgriTech Tomorrow',views:'780K views'},
+];
+let activeYTCat='All';
+function renderYT(){
+  // tabs
+  const tabs=document.getElementById('ytTabs');
+  if(!tabs)return;
+  tabs.innerHTML=ytCategories.map(c=>`<div class="yt-tab ${c===activeYTCat?'active':''}" onclick="filterYT('${c}')">${c}</div>`).join('');
+  // grid
+  const filtered=activeYTCat==='All'?ytVideos:ytVideos.filter(v=>v.cat===activeYTCat);
+  document.getElementById('ytGrid').innerHTML=filtered.map(v=>`
+    <div class="yt-card" onclick="openYT('${v.id}','${v.title.replace(/'/g,"\\'")}')">
+      <div class="yt-thumb">
+        <img class="yt-thumb-img" src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" alt="${v.title}" loading="lazy" onerror="this.src='';this.parentElement.style.background='var(--card2)'">
+        <div class="yt-play-btn"><div class="yt-play-circle"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="yt-duration">${v.duration}</div>
+      </div>
+      <div class="yt-info">
+        <div class="yt-category">${v.cat}</div>
+        <div class="yt-title">${v.title}</div>
+        <div class="yt-meta">${v.channel} · ${v.views}</div>
+      </div>
+    </div>`).join('');
+}
+function filterYT(cat){activeYTCat=cat;renderYT();}
+function openYT(id,title){
+  document.getElementById('ytModalTitle').textContent=title;
+  document.getElementById('ytIframe').src=`https://www.youtube.com/embed/${id}?autoplay=1`;
+  document.getElementById('ytModal').classList.add('open');
+}
+function closeYT(){
+  document.getElementById('ytModal').classList.remove('open');
+  document.getElementById('ytIframe').src='';
+}
+document.getElementById('ytModal').addEventListener('click',function(e){if(e.target===this)closeYT()});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderSatStrip();
+initSatCanvas();
+updateCSI();
+renderFarmerProfiles();
+setTimeout(initFarmerChart,200);
+window.addEventListener('resize',()=>{
+  if(document.getElementById('screen-map').classList.contains('active'))initMap();
+});
+</script>
+</body>
+</html>
